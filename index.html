@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIEBERT V · Eclectic Electronica</title>
+  <meta name="description" content="Eclectic electronica by Liebert V. Stream on Spotify, Apple Music, and YouTube Music.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #06080c;
+      --surface: #0d1018;
+      --surface2: #141820;
+      --accent: #4fc8e8;
+      --accent2: #7b5ea7;
+      --text: #e8ecf2;
+      --muted: #7a8494;
+      --border: rgba(255,255,255,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Canvas background ── */
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Layout ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 0 24px;
+    }
+
+    /* ── Nav ── */
+    nav {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.35em;
+      color: var(--muted);
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .nav-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+
+    /* ── Hero ── */
+    .hero {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 100px 0 80px;
+      gap: 24px;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.5em;
+      color: var(--accent);
+      text-transform: uppercase;
+      font-weight: 400;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.2s;
+    }
+
+    .hero-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(56px, 14vw, 130px);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, #b0c8e0 50%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.4s;
+    }
+
+    .hero-genre {
+      font-size: 13px;
+      letter-spacing: 0.4em;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 400;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.6s;
+    }
+
+    .hero-divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.8s;
+    }
+
+    .hero-bio {
+      max-width: 480px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 1s;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Section ── */
+    section {
+      width: 100%;
+      max-width: 900px;
+      padding: 60px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.5em;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 400;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    /* ── Stream links ── */
+    .stream-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .stream-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stream-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(79,200,232,0.06), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .stream-btn:hover {
+      border-color: rgba(79,200,232,0.3);
+      transform: translateY(-2px);
+    }
+
+    .stream-btn:hover::before { opacity: 1; }
+
+    .stream-btn:hover .stream-icon { opacity: 1; transform: scale(1.1); }
+
+    .stream-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      opacity: 0.85;
+      transition: all 0.25s;
+    }
+
+    .stream-icon svg { width: 20px; height: 20px; }
+
+    .stream-text { display: flex; flex-direction: column; gap: 2px; }
+    .stream-label { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .stream-name { font-size: 15px; font-weight: 600; }
+
+    .spotify-bg  { background: rgba(30,215,96,0.12); }
+    .apple-bg    { background: rgba(252,60,68,0.12); }
+    .youtube-bg  { background: rgba(255,0,0,0.12); }
+
+    /* ── Social links ── */
+    .social-grid {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      text-decoration: none;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.25s ease;
+    }
+
+    .social-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .social-btn:hover {
+      color: var(--text);
+      border-color: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+      background: var(--surface2);
+    }
+
+    /* ── Footer ── */
+    footer {
+      width: 100%;
+      max-width: 900px;
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    footer p {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+
+    footer a:hover { color: var(--accent); }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .stream-grid { grid-template-columns: 1fr; }
+      .hero { padding: 60px 0 50px; }
+      footer { justify-content: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="page">
+
+  <nav>
+    <a class="nav-logo" href="#">liebertv.com</a>
+    <div class="nav-dot"></div>
+  </nav>
+
+  <div class="hero">
+    <p class="hero-eyebrow">Music by</p>
+    <h1 class="hero-name">LIEBERT V</h1>
+    <p class="hero-genre">Eclectic Electronica</p>
+    <div class="hero-divider"></div>
+    <p class="hero-bio">
+      Atmospheric soundscapes and electronic compositions.
+      Available everywhere you listen.
+    </p>
+  </div>
+
+  <!-- ── STREAMING ── -->
+  <section>
+    <p class="section-label">Listen Now</p>
+    <div class="stream-grid">
+
+      <!-- REPLACE href with your Spotify artist URL -->
+      <a class="stream-btn" href="https://open.spotify.com/artist/2sv4rokRRfVnJcLdiX9VUp?si=PhQMSoxbQju-4dZroRtJqQ" target="_blank" rel="noopener">
+        <div class="stream-icon spotify-bg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 01-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.622.622 0 01-.277-1.215c3.809-.87 7.077-.496 9.712 1.115a.622.622 0 01.207.857zm1.224-2.72a.78.78 0 01-1.072.256c-2.688-1.652-6.786-2.131-9.97-1.166a.78.78 0 01-.453-1.492c3.635-1.104 8.157-.569 11.238 1.329a.78.78 0 01.257 1.073zm.105-2.831C14.692 8.953 9.375 8.775 6.297 9.71a.937.937 0 11-.543-1.793c3.563-1.08 9.49-.872 13.234 1.345a.937.937 0 01-.073 1.61z" fill="#1ED760"/>
+          </svg>
+        </div>
+        <div class="stream-text">
+          <span class="stream-label">Stream on</span>
+          <span class="stream-name">Spotify</span>
+        </div>
+      </a>
+
+      <!-- REPLACE href with your Apple Music URL -->
+      <a class="stream-btn" href="https://music.apple.com/us/artist/liebert-v/1865310692" target="_blank" rel="noopener">
+        <div class="stream-icon apple-bg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23.994 6.124a9.23 9.23 0 00-.24-2.236 5.508 5.508 0 00-.613-1.578 5.182 5.182 0 00-1.084-1.31 5.34 5.34 0 00-1.57-.838c-.517-.162-1.075-.267-1.788-.317C18.04.012 17.7 0 16 0H8C6.3 0 5.96.011 5.3.045c-.712.05-1.27.155-1.788.317a5.34 5.34 0 00-1.57.838 5.182 5.182 0 00-1.084 1.31 5.507 5.507 0 00-.613 1.578A9.23 9.23 0 00.006 6.124C-.005 6.8 0 7.14 0 8v8c0 .86-.005 1.2.006 1.876a9.23 9.23 0 00.24 2.236 5.507 5.507 0 00.613 1.578 5.182 5.182 0 001.084 1.31 5.34 5.34 0 001.57.838c.517.162 1.076.267 1.788.317C5.96 23.988 6.3 24 8 24h8c1.7 0 2.04-.011 2.7-.045.713-.05 1.271-.155 1.788-.317a5.34 5.34 0 001.57-.838 5.182 5.182 0 001.084-1.31 5.508 5.508 0 00.613-1.578 9.23 9.23 0 00.24-2.236C24.005 17.2 24 16.86 24 16V8c0-.86.005-1.2-.006-1.876zM17.5 9.5h-2V17h-2V9.5H12v-2h5.5v2zM8.7 7.5h1.6l2.2 9.5H10.5l-.5-2H8l-.5 2H5.5L7.7 7.5zm-.3 5.5h1.2l-.6-2.5L8.4 13z" fill="#FC3C44"/>
+          </svg>
+        </div>
+        <div class="stream-text">
+          <span class="stream-label">Stream on</span>
+          <span class="stream-name">Apple Music</span>
+        </div>
+      </a>
+
+      <!-- REPLACE href with your YouTube Music channel URL -->
+      <a class="stream-btn" href="https://music.youtube.com/channel/UCErbyQtSFcS2YqtYDv9NbJA" target="_blank" rel="noopener">
+        <div class="stream-icon youtube-bg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z" fill="#FF0000"/>
+          </svg>
+        </div>
+        <div class="stream-text">
+          <span class="stream-label">Stream on</span>
+          <span class="stream-name">YouTube Music</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ── SOCIAL ── -->
+  <section>
+    <p class="section-label">Follow Along</p>
+    <div class="social-grid">
+
+      <!-- REPLACE href with your Instagram URL -->
+      <a class="social-btn" href="https://www.instagram.com/_liebert_v/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+        </svg>
+        Instagram
+      </a>
+
+      <!-- REPLACE href with your Facebook URL -->
+      <a class="social-btn" href="https://www.facebook.com/liebertfive" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg>
+        Facebook
+      </a>
+
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Liebert V · All Rights Reserved</p>
+    <a href="/cdn-cgi/l/email-protection#ec9c8998899eac8085898e899e989ac28f8381"><span class="__cf_email__" data-cfemail="2b5b4e5f4e596b47424e494e595f5d05484446">[email&#160;protected]</span></a>
+  </footer>
+
+  <div style="width:100%;border-top:1px solid rgba(255,255,255,0.05);padding:20px 24px;text-align:center;position:relative;z-index:1;">
+    <p style="font-family:'Syne',sans-serif;font-size:11px;color:#3d4451;line-height:1.8;max-width:700px;margin:0 auto;">
+      All music, recordings, compositions, and sound recordings on this site and associated streaming platforms are &copy; Liebert V. All rights reserved. Unauthorized reproduction, distribution, public performance, broadcasting, or any other use of these works without the express written permission of Liebert V is strictly prohibited.
+    </p>
+  </div>
+
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // ── Animated particle background ──
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles;
+
+  const PARTICLE_COUNT = 80;
+  const MAX_DIST = 140;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initParticles() {
+    particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 1.5 + 0.5,
+      alpha: Math.random() * 0.4 + 0.1
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle radial gradient overlay
+    const grad = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.7);
+    grad.addColorStop(0, 'rgba(79,200,232,0.03)');
+    grad.addColorStop(0.5, 'rgba(123,94,167,0.02)');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Connect nearby particles
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < MAX_DIST) {
+          const opacity = (1 - dist / MAX_DIST) * 0.15;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(79,200,232,${opacity})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw particles
+    particles.forEach(p => {
+      ctx
